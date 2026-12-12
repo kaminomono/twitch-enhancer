@@ -1,0 +1,164 @@
+/* ===== 網頁內滿版 ===== */
+html.twe-fp, html.twe-fp body { overflow: hidden !important; }
+html.twe-fp .top-nav,
+html.twe-fp .side-nav { display: none !important; }
+
+/* 播放器：填滿聊天室以外的整個視窗（Twitch 用 inline style 設定位置與 max-height，需 !important 覆寫） */
+html.twe-fp .persistent-player {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: calc(100vw - var(--twe-chat-w, 0px)) !important;
+  height: 100vh !important;
+  max-height: none !important;
+  transform: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+  z-index: 3000 !important;
+}
+html.twe-fp .persistent-player .tw-aspect { height: 100% !important; }
+html.twe-fp .persistent-player [class*="ScAspectSpacer"] { display: none !important; }
+html.twe-fp .persistent-player [data-a-target="video-player"],
+html.twe-fp .persistent-player .video-player__container {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+}
+
+/* 聊天室：固定在右側（Twitch 以 transform 定位，改為 fixed 時要移除）
+   Twitch 在 inline style 加了 transition: transform，進行中的轉場會蓋過 !important，
+   視窗較窄時轉場會一直被觸發，聊天室停在往左偏移的位置 → 一併關閉 transition */
+html.twe-fp .channel-root__right-column {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  width: var(--twe-chat-w, 340px) !important;
+  height: 100vh !important;
+  transform: none !important;
+  transition: none !important;
+  z-index: 3002 !important;   /* 高於拖曳條（3001），聊天室的彈出面板（表情面板等）才不會被拖曳條擋住 */
+}
+/* .chat-shell 本身有 min-width: 340px，聊天室寬度小於 340px 時右側會被截掉 */
+html.twe-fp .channel-root__right-column .chat-shell { min-width: 0 !important; max-width: none !important; }
+html.twe-fp .channel-root__right-column > *,
+html.twe-fp .channel-root__right-column .chat-shell { width: 100% !important; height: 100% !important; }
+html.twe-fp.twe-fp-nochat .channel-root__right-column {
+  visibility: hidden !important;
+  pointer-events: none !important;
+  right: auto !important;
+  left: -10000px !important;
+}
+
+/* 聊天室寬度拖曳條：放在聊天室左緣外側（播放器那一側），層級在播放器（3000）與聊天室（3002）之間
+   表情面板等彈出面板會超出聊天室左緣，若拖曳條蓋在上面，點最左邊一欄會變成拖曳 */
+#twe-chat-resizer {
+  display: none;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: var(--twe-chat-w, 340px);
+  width: 6px;
+  cursor: col-resize;
+  z-index: 3001;
+}
+html.twe-fp:not(.twe-fp-nochat) #twe-chat-resizer { display: block; }
+#twe-chat-resizer:hover, #twe-chat-resizer.dragging { background: rgba(255, 255, 255, .25); }
+#twe-drag-overlay { position: fixed; inset: 0; z-index: 3004; cursor: col-resize; }
+
+/* ===== 控制列按鈕（截圖 / 動圖 / REC / 標記） ===== */
+.twe-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  min-width: 3rem;
+  margin: 0 1px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  flex: none;
+}
+.twe-btn:hover { background: rgba(255, 255, 255, .15); }
+.twe-btn svg { width: 2rem; height: 2rem; fill: #fff; }
+.twe-gif-label, .twe-clip-label, .twe-ts-label {
+  font: bold 13px/1 Inter, Roobert, "Microsoft JhengHei", sans-serif;
+  color: #fff;
+  letter-spacing: .5px;
+  white-space: nowrap;
+}
+.twe-gif-button.recording .twe-gif-label, .twe-clip-button.recording .twe-clip-label { color: #ff4e45; }
+.twe-gif-button.encoding .twe-gif-label, .twe-clip-button.encoding .twe-clip-label { color: #ffd54f; }
+
+/* ===== 直播時間 / 觀看人數（左側控制列） ===== */
+.twe-bar-text {
+  align-self: center;
+  margin: 0 6px 0 8px;
+  color: #fff;
+  font: 13px/1 Inter, Roobert, "Microsoft JhengHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 0 2px rgba(0, 0, 0, .8);
+}
+#twe-viewers { margin-left: 2px; }
+
+#twe-viewers-ov {
+  position: absolute;
+  z-index: 10;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .55);
+  color: #fff;
+  font: 13px/1.4 Inter, Roobert, "Microsoft JhengHei", sans-serif;
+  pointer-events: none;
+}
+#twe-viewers-ov[data-pos="tl"] { top: 12px; left: 12px; }
+#twe-viewers-ov[data-pos="tr"] { top: 12px; right: 12px; }
+#twe-viewers-ov[data-pos="bl"] { bottom: 64px; left: 12px; }
+#twe-viewers-ov[data-pos="br"] { bottom: 64px; right: 12px; }
+
+/* ===== 提示 ===== */
+#twe-toast {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .75);
+  color: #fff;
+  font: 14px/1.4 "Microsoft JhengHei", sans-serif;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s;
+  white-space: nowrap;
+}
+#twe-toast.twe-show { opacity: 1; }
+#twe-toast.twe-error { background: rgba(180, 30, 30, .85); }
+
+#twe-chat-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 96px;
+  max-width: 320px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .8);
+  color: #fff;
+  font: 13px/1.4 "Microsoft JhengHei", sans-serif;
+  z-index: 99999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#twe-chat-toast.twe-show { opacity: 1; }

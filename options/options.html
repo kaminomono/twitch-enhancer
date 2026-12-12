@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Twitch 介面增強 設定</title>
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<header>
+  <h1>Twitch 介面增強 <small id="version"></small></h1>
+  <div id="updBanner" hidden>⬆ 有新版本 <b id="updBannerVer"></b>：執行擴充功能資料夾裡的「更新.bat」，完成後到「更新」分頁按「重新載入擴充功能」</div>
+  <nav id="tabs">
+    <button data-tab="layout" class="active">版面</button>
+    <button data-tab="hotkeys">熱鍵</button>
+    <button data-tab="screenshot">截圖</button>
+    <button data-tab="timestamp">時間標記</button>
+    <button data-tab="quality">畫質</button>
+    <button data-tab="live">直播</button>
+    <button data-tab="chat">聊天室</button>
+    <button data-tab="extras">便利功能</button>
+    <button data-tab="update">更新</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-layout" class="tab active">
+    <label class="row"><input type="checkbox" data-key="enableLayout"> 啟用網頁內滿版</label>
+    <label class="row"><input type="checkbox" data-key="autoFullpage"> 自動進入滿版</label>
+    <div class="indent">
+      <label class="row"><input type="checkbox" data-key="autoOnLive"> 直播中（頻道離線時不進入）</label>
+      <label class="row"><input type="checkbox" data-key="autoOnVod"> VOD（twitch.tv/videos/…）</label>
+    </div>
+    <label class="row"><input type="checkbox" data-key="chatVisibleDefault"> 進入滿版時預設顯示聊天室</label>
+    <label class="row">聊天室寬度 <input type="number" min="5" max="70" step="0.1" data-key="chatWidthRatio"> % 視窗寬度</label>
+    <label class="row">最小寬度 <input type="number" min="0" max="1200" step="10" data-key="chatMinWidth"> px
+      最大寬度 <input type="number" min="0" max="2000" step="10" data-key="chatMaxWidth"> px（0 = 不限制）
+      <button type="button" id="resetChatWidth">還原預設（20%／300／600）</button></label>
+    <p class="hint">實際寬度 = 視窗寬度 × 比例，再限制在最小～最大寬度之間；多螢幕寬度不同時會自動調整。滿版時拖曳聊天室左緣調整，會換算成比例記住。聊天室被 Twitch 收合時，進入滿版會自動展開一次。</p>
+    <label class="row"><input type="checkbox" data-key="whitelistEnabled"> 只對白名單頻道自動滿版</label>
+    <textarea data-key="whitelist" rows="6" placeholder="每行一個頻道帳號（twitch.tv/ 後面那段），例如：&#10;shroud&#10;https://www.twitch.tv/riotgames 也可以"></textarea>
+    <p class="hint">手動按熱鍵切換滿版不受白名單限制。手動離開滿版後，同一個頁面不會再自動進入。</p>
+  </section>
+
+  <section id="tab-hotkeys" class="tab">
+    <p class="hint">點選欄位後按下新按鍵；Backspace / Delete 清除。輸入框（含聊天室輸入框）中只有 F1–F12 會生效。</p>
+    <label class="row">切換滿版 / 一般顯示 <input class="hotkey" readonly data-key="hkToggleFullpage"></label>
+    <label class="row">顯示 / 隱藏聊天室（滿版時） <input class="hotkey" readonly data-key="hkToggleChat"></label>
+    <label class="row">截圖 <input class="hotkey" readonly data-key="hkScreenshot"></label>
+    <label class="row">開始 / 停止錄製 GIF <input class="hotkey" readonly data-key="hkGif"></label>
+    <label class="row">開始 / 停止錄製 <span class="clip-fmt">MP4</span> 片段 <input class="hotkey" readonly data-key="hkClip"></label>
+    <label class="row">記錄時間標記 <input class="hotkey" readonly data-key="hkTimestamp"></label>
+    <p class="hint">預設與 YouTube 介面增強（yt-enhancer）相同。真全螢幕請使用 Twitch 原生的 F 鍵；Twitch 原生的劇院模式為 Alt+T。</p>
+  </section>
+
+  <section id="tab-screenshot" class="tab">
+    <label class="row"><input type="checkbox" data-key="enableScreenshot"> 啟用截圖</label>
+    <label class="row"><input type="checkbox" data-key="ssButton"> 在播放器控制列顯示截圖按鈕</label>
+    <label class="row">輸出方式
+      <select data-key="ssOutput">
+        <option value="file">存檔</option>
+        <option value="clipboard">複製到剪貼簿</option>
+        <option value="both">存檔 + 剪貼簿</option>
+      </select></label>
+    <label class="row">檔案格式
+      <select data-key="ssFormat">
+        <option value="png">PNG</option>
+        <option value="jpg">JPG</option>
+        <option value="webp">WebP</option>
+      </select></label>
+    <label class="row">JPG / WebP 品質 <input type="number" min="0.1" max="1" step="0.01" data-key="ssQuality"></label>
+    <label class="row">存放資料夾 <span class="muted">下載資料夾\</span><input type="text" data-key="ssFolder" placeholder="空白 = 下載資料夾，例如 Twitch"></label>
+    <label class="row">檔名範本 <input type="text" class="wide" data-key="ssTemplate"></label>
+    <p class="hint">可用變數：{date}=yyyyMMdd、{time}=HHmmss、{yyyy} {MM} {dd} {HH} {mm} {ss}、{channel}=頻道帳號、{name}=頻道顯示名稱、{title}=標題、{id}=VOD ID（直播中為直播 ID）、{pos}=播放位置（H-mm-ss，直播中為已開台時長）。時間為按下截圖的當下時間；同一秒重複會加 -01、-02。</p>
+    <p class="hint">預覽：<code id="namePreview"></code></p>
+    <label class="row"><input type="checkbox" data-key="ssNotify"> 截圖完成時顯示提示</label>
+    <label class="row"><input type="checkbox" data-key="ssSound"> 截圖完成時播放提示音</label>
+    <label class="row"><input type="checkbox" data-key="ssHideDownloadUi"> 截圖下載時暫停瀏覽器的下載提示</label>
+
+    <h3>GIF 錄製</h3>
+    <label class="row"><input type="checkbox" data-key="enableGif"> 啟用 GIF 錄製（點一下開始、再點一下停止並輸出）</label>
+    <label class="row"><input type="checkbox" data-key="gifButton"> 在播放器控制列顯示 GIF 按鈕</label>
+    <label class="row">尺寸
+      <select data-key="gifMaxEdge">
+        <option value="0">原生解析度</option>
+        <option value="1920">長邊 1920px</option>
+        <option value="1280">長邊 1280px</option>
+        <option value="960">長邊 960px</option>
+        <option value="720">長邊 720px</option>
+        <option value="480">長邊 480px</option>
+        <option value="360">長邊 360px</option>
+      </select></label>
+    <label class="row">幀率
+      <select data-key="gifFps">
+        <option value="10">10 fps</option>
+        <option value="12">12 fps</option>
+        <option value="15">15 fps</option>
+        <option value="20">20 fps</option>
+        <option value="24">24 fps</option>
+        <option value="30">30 fps</option>
+      </select></label>
+    <label class="row">時間上限 <input type="number" min="1" max="120" step="1" data-key="gifMaxSeconds"> 秒（超過自動停止並輸出）</label>
+    <label class="row">輸出格式
+      <select data-key="gifFormat">
+        <option value="gif">GIF（256 色，相容性最好）</option>
+        <option value="apng">APNG（全彩無損，檔案最大）</option>
+        <option value="webp">WebP（全彩，檔案較小）</option>
+      </select></label>
+    <label class="row">擷取畫質
+      <select data-key="gifCapture">
+        <option value="jpeg">一般（JPEG，較快）</option>
+        <option value="lossless">無損（PNG，色彩較準、較吃效能）</option>
+      </select></label>
+    <label class="row">調色盤（僅 GIF）
+      <select data-key="gifPalette">
+        <option value="fixed">固定（用第一幀的顏色，避免背景閃爍）</option>
+        <option value="global">全片取樣（停止後用整段畫面算顏色，換場景較準，輸出較慢）</option>
+        <option value="frame">每幀重算（色彩較準，背景可能閃爍）</option>
+      </select></label>
+    <label class="row">WebP 品質（僅 WebP）
+      <select data-key="gifWebpQuality">
+        <option value="0.8">80（檔案最小）</option>
+        <option value="0.9">90</option>
+        <option value="0.95">95</option>
+        <option value="1">無損（檔案大）</option>
+      </select></label>
+    <p class="hint">長邊上限以影片較長的一邊計算，縱向影片會限制高度、橫向影片限制寬度，比例不變。輸出沿用上方截圖的存放資料夾與檔名範本（時間為開始錄製的當下）。原生解析度的動圖檔案很大、編碼較久：GIF 1080p、15fps、10 秒可能數十 MB，停止後會顯示編碼進度。</p>
+    <p class="hint">APNG 與 WebP 為全彩，只儲存與上一幀不同的範圍，畫面靜止的部分不重複儲存。APNG 副檔名為 .png，瀏覽器會播放動畫，Windows 相片檢視器與部分聊天軟體可能只顯示第一幀；動態比較多的畫面 APNG 會非常大，建議搭配長邊 720px 以下。WebP 無損也會比較大。無損擷取每幀改用 PNG，1080p 時擷取較慢，實際幀率可能低於設定值。</p>
+
+    <h3><span class="clip-fmt">MP4</span> 片段錄製</h3>
+    <label class="row"><input type="checkbox" data-key="enableClip"> 啟用 <span class="clip-fmt">MP4</span> 片段錄製（點一下開始、再點一下停止並輸出）</label>
+    <label class="row"><input type="checkbox" data-key="clipButton"> 在播放器控制列顯示 REC 按鈕</label>
+    <label class="row">影像位元率
+      <select data-key="clipBitrate">
+        <option value="2">2 Mbps（1 分鐘約 15 MB）</option>
+        <option value="4">4 Mbps（1 分鐘約 30 MB）</option>
+        <option value="8">8 Mbps（1 分鐘約 60 MB）</option>
+        <option value="12">12 Mbps（1 分鐘約 90 MB）</option>
+        <option value="16">16 Mbps（1 分鐘約 120 MB）</option>
+        <option value="25">25 Mbps（1 分鐘約 190 MB）</option>
+      </select></label>
+    <label class="row">時間上限 <input type="number" min="0" max="180" step="1" data-key="clipMaxMinutes"> 分鐘（超過自動停止並輸出，0 = 不限制）</label>
+    <label class="row" id="clipRemuxRow"><input type="checkbox" data-key="clipRemux"> 存檔前轉成一般 MP4（不重新編碼；關閉則保留瀏覽器原始的分段式 MP4，部分播放器可能無法正常播放或位元率顯示 0）</label>
+    <p class="hint">解析度與幀率跟播放中的畫質相同，包含聲音。<span id="clipFmtHint">格式優先 MP4（H.264 + AAC），瀏覽器不支援時自動改錄 WebM。</span>錄製中暫停影片，片段會停在同一畫面；換影片或播放來源中斷時，會直接輸出已錄的部分。輸出沿用上方截圖的存放資料夾與檔名範本（時間為開始錄製的當下）。</p>
+  </section>
+
+  <section id="tab-timestamp" class="tab">
+    <label class="row"><input type="checkbox" data-key="enableTimestamp"> 啟用時間標記</label>
+    <label class="row indent"><input type="checkbox" data-key="tsButton"> 播放器控制列顯示「標記」按鈕</label>
+    <label class="row indent">記錄時往前提前 <input type="number" min="0" max="60" step="1" data-key="tsLead"> 秒（補按下熱鍵的反應時間，0 = 不提前）</label>
+    <h3>歌回模式</h3>
+    <label class="row"><input type="checkbox" data-key="tsUtawaku"> 啟用歌回模式（側邊欄「複製時間＋備註」改成「時間 / 歌名」，也可以在側邊欄直接切換）</label>
+    <label class="row indent"><input type="checkbox" data-key="tsUtaFormatted"> 時間固定為 hh:mm:ss</label>
+    <label class="row indent"><input type="checkbox" data-key="tsUtaPadLeft"> 在左側補空白對齊（預設右側；固定 hh:mm:ss 時不需要補空白）</label>
+    <p class="hint">記錄方式：在 Twitch 直播 / VOD 頁按頁面熱鍵（預設 Z）、瀏覽器全域快速鍵 Alt+Shift+Z、播放器的「標記」按鈕，或側邊欄的「＋ 記錄」。點工具列的擴充圖示（或 Alt+Shift+X）開啟側邊欄，可查看清單、輸入備註或歌名、點時間跳到 VOD、複製、匯出 txt（FFmpeg｜時間｜秒數｜Twitch｜備註）。全域快速鍵可在 chrome://extensions/shortcuts（Firefox：about:addons → 齒輪 → 管理擴充套件快速鍵）修改。</p>
+    <p class="hint">直播中記錄的時間是「已開台時長」（目前畫面的實際時刻 − 開台時間，已扣掉直播延遲），對應這場直播 VOD 的時間。Twitch 直播不能倒轉，所以在側邊欄點時間會開啟這場直播的 VOD；之後看這場 VOD 時記的標記會併到同一筆紀錄。實況主沒有保存 VOD 時無法跳轉。最多保留 300 筆紀錄。</p>
+  </section>
+
+  <section id="tab-quality" class="tab">
+    <label class="row"><input type="checkbox" data-key="enableQuality"> 啟用固定畫質</label>
+    <label class="row">畫質 <select data-key="quality" id="qualitySelect"></select></label>
+    <label class="row"><input type="checkbox" data-key="qualityRestore"> 分頁切到背景時被 Twitch 自動降畫質，回到分頁後恢復原本的畫質</label>
+    <p class="hint">每個直播 / VOD 頁面載入後套用一次，之後手動切換不會被改回。沒有指定畫質時，自動選擇較低的最接近畫質（例如指定 1080p、只有 936p 時選 936p）。同畫質有 60fps 時優先。</p>
+  </section>
+
+  <section id="tab-live" class="tab">
+    <h3>直播時間</h3>
+    <label class="row"><input type="checkbox" data-key="enableClock"> 在控制列顯示目前畫面的實際時刻（直播中 / VOD）</label>
+    <label class="row indent"><input type="checkbox" data-key="clockUptime"> 直播中在前面顯示已開台時長</label>
+    <label class="row">時間格式 <input type="text" data-key="clockFormat"></label>
+    <p class="hint">可用：yyyy MM dd HH mm ss ddd（星期）。例：yyyy/MM/dd HH:mm:ss、MM/dd(ddd) HH:mm:ss。直播中的實際時刻 = 現在 − 播放器回報的直播延遲；VOD = 開始錄影時間 + 播放位置。</p>
+    <h3>觀看人數（僅直播中）</h3>
+    <label class="row"><input type="checkbox" data-key="viewersInBar"> 顯示在控制列時間旁</label>
+    <label class="row"><input type="checkbox" data-key="viewersOverlay"> 常駐顯示在影片角落
+      <select data-key="viewersOverlayPos">
+        <option value="tl">左上</option>
+        <option value="tr">右上</option>
+        <option value="bl">左下</option>
+        <option value="br">右下</option>
+      </select></label>
+    <label class="row indent"><input type="checkbox" data-key="viewersOverlayFpOnly"> 角落人數只在滿版時顯示（一般版面播放器下方本來就有人數）</label>
+    <p class="hint">讀取 Twitch 頁面本身顯示的人數，不會額外發送請求。截圖只擷取影片畫面，不會拍到疊加標籤。</p>
+    <h3>延遲過大自動追上</h3>
+    <label class="row"><input type="checkbox" data-key="enableCatchUp"> 直播延遲過大時自動追上（暫停、卡頓或切到背景後延遲變大時）</label>
+    <div class="indent">
+      <label class="row">延遲超過 <input type="number" min="2" max="60" step="0.5" data-key="catchUpThreshold"> 秒時，往前跳到延遲剩 <input type="number" min="0.5" max="30" step="0.5" data-key="catchUpTarget"> 秒</label>
+    </div>
+    <p class="hint">延遲以 Twitch 播放器回報的數值為準（播放器設定 → 進階 → 影片統計資料中的「延遲」）。Twitch 直播播放器不允許改變播放速度，所以是在已下載的緩衝範圍內往前跳（會略過中間幾秒的畫面）；緩衝不夠時要等資料下載到才跳得過去。暫停中不作用，跳完後 5 秒內不會再跳。Twitch 開著「低延遲」時通常會自己追上；關閉「低延遲」時延遲本來就較大（約 5–10 秒），建議把門檻調高或關閉本功能。</p>
+  </section>
+
+  <section id="tab-chat" class="tab">
+    <label class="row"><input type="checkbox" data-key="enableChatCopy"> 點擊聊天訊息中的表情複製表情名稱（例：Kappa）</label>
+    <label class="row">觸發方式
+      <select data-key="chatCopyTrigger">
+        <option value="click">直接點擊（不會開啟 Twitch 的表情資訊卡）</option>
+        <option value="alt">Alt + 點擊（一般點擊仍開啟表情資訊卡）</option>
+      </select></label>
+    <label class="row"><input type="checkbox" data-key="chatCopySelection"> 選取文字複製（Ctrl+C）時，將表情轉為名稱</label>
+    <p class="hint">適用直播聊天室、VOD 聊天重播與彈出式聊天室。</p>
+  </section>
+
+  <section id="tab-extras" class="tab">
+    <h3>頻道點數</h3>
+    <label class="row"><input type="checkbox" data-key="autoClaimPoints"> 自動領取頻道點數獎勵（聊天室下方出現寶箱時自動點擊）</label>
+    <label class="row indent"><input type="checkbox" data-key="autoClaimToast"> 領取時在播放器上顯示提示</label>
+    <p class="hint">需要登入 Twitch。只在開著該頻道分頁時有效（分頁在背景也可以）。</p>
+    <h3>成熟內容提示</h3>
+    <label class="row"><input type="checkbox" data-key="autoSkipMature"> 自動略過成熟內容 / 內容分級確認畫面（自動按「開始觀看」）</label>
+  </section>
+
+  <section id="tab-update" class="tab">
+    <label class="row"><input type="checkbox" data-key="updateCheck"> 每 6 小時檢查 GitHub 上是否有新版本（有新版本時工具列圖示顯示 NEW；只提示，不會自動安裝）</label>
+    <div class="row">
+      <button type="button" id="updNow">立即檢查</button>
+      <button type="button" id="updReload">重新載入擴充功能</button>
+      <button type="button" id="updLog">查看更新內容</button>
+      <span id="updState"></span>
+    </div>
+    <h3>更新方式</h3>
+    <p class="hint">1. 雙擊擴充功能資料夾裡的「更新.bat」：用 git clone 下載的資料夾會執行 git pull；下載 ZIP 解壓縮的資料夾會自動下載最新版覆蓋程式檔。有建置過 Firefox 版（dist/firefox）時會一併重新建置。</p>
+    <p class="hint">2. 完成後按上方「重新載入擴充功能」（或到 chrome://extensions 在本擴充功能卡片上按 ↻；Firefox：about:debugging →「此 Firefox」→「重新載入」），再重新整理已開啟的 Twitch 分頁。</p>
+    <p class="hint">設定與時間標記存在瀏覽器裡，更新後都會保留。瀏覽器擴充功能無法直接執行資料夾裡的程式，所以需要手動雙擊「更新.bat」。</p>
+  </section>
+</main>
+
+<footer>
+  <span id="status"></span>
+  <button type="button" id="resetAll">全部還原預設值</button>
+</footer>
+
+<script src="../common/defaults.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

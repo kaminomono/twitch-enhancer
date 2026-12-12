@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>時間標記</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>時間標記</h1>
+    <button id="btnOptions" class="icon" title="開啟設定頁">⚙</button>
+  </div>
+  <div id="updBanner" hidden>⬆ 有新版本 <b id="updVer"></b>：執行資料夾裡的「更新.bat」<button id="btnUpd" title="開啟設定頁的「更新」分頁">說明</button></div>
+  <select id="videoSelect" title="切換要查看的直播 / VOD"></select>
+  <div id="videoMeta" class="muted"></div>
+  <div class="actions">
+    <button id="btnRecord" class="primary" title="記錄目前分頁直播 / VOD 的時間點">＋ 記錄</button>
+    <button id="btnCopy" title="複製「時間 備註」（歌回模式時為歌回格式）">複製時間＋備註</button>
+    <label class="check" title="只輸出留言格式＋「 / 」，方便在後面打歌名"><input type="checkbox" id="chkUtawaku"> 歌回模式</label>
+  </div>
+</header>
+
+<main>
+  <ol id="marks"></ol>
+  <p id="empty" class="muted">還沒有時間標記。在 Twitch 直播 / VOD 頁按 <b id="hkLabel">Z</b>、Alt+Shift+Z、播放器的「標記」按鈕，或上方的「＋ 記錄」。</p>
+</main>
+
+<footer>
+  <button id="btnExport" title="匯出這場（FFmpeg｜時間｜秒數｜Twitch｜備註）">匯出 txt</button>
+  <button id="btnExportAll" title="匯出全部的時間標記">匯出全部</button>
+  <span class="spacer"></span>
+  <button id="btnDeleteVideo" class="danger" title="刪除這場的全部標記">刪除這場</button>
+  <button id="btnClearAll" class="danger" title="刪除全部的時間標記">全部清除</button>
+</footer>
+<div id="toast"></div>
+
+<script src="../common/defaults.js"></script>
+<script src="../common/ts-format.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
