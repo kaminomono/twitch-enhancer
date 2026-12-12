@@ -126,7 +126,17 @@ function renderMarks(e) {
     time.textContent = F.comment(m.t, false);
     time.title = '跳到 VOD 的這個時間點\nFFmpeg：' + F.ffmpeg(m.t) + '\n秒數：' + F.seconds(m.t) + '　Twitch：' + F.twitch(m.t) +
       (m.wall ? '\n實際時刻：' + F.dateText(m.wall) : '');
+    time.title += '\n\n右鍵：直接輸入時間（例 1:02:03、62:03、3723）';
     time.addEventListener('click', () => seek(m));
+    time.addEventListener('contextmenu', (ev) => { ev.preventDefault(); editTime(li, time, m); });
+    const nudge = (sign) => {
+      const b = document.createElement('button');
+      b.className = 'nudge';
+      b.textContent = sign < 0 ? '−' : '+';
+      b.title = (sign < 0 ? '往前' : '往後') + ' 1 秒（Shift：5 秒）';
+      b.addEventListener('click', (ev) => setTime(m.id, m.t + sign * (ev.shiftKey ? 5 : 1)));
+      return b;
+    };
     const note = document.createElement('input');
     note.className = 'note';
     note.type = 'text';
@@ -145,7 +155,7 @@ function renderMarks(e) {
     del.textContent = '✕';
     del.title = '刪除這筆';
     del.addEventListener('click', () => deleteMark(m.id));
-    li.append(no, time, note, del);
+    li.append(no, nudge(-1), time, nudge(1), note, del);
     list.appendChild(li);
   });
 }
@@ -193,6 +203,47 @@ async function flushNote(id, value) {
     m.note = value;
     e.updated = Date.now();
   });
+}
+
+// 調整標記的時間點（秒）；實際時刻跟著位移，清單重新排序
+async function setTime(id, t) {
+  const vid = selected;
+  t = Math.max(0, Math.round(t * 1000) / 1000);
+  await update((d) => {
+    const e = d[vid];
+    const m = e && e.marks.find((x) => x.id === id);
+    if (!m || m.t === t) return false;
+    if (m.wall) m.wall = Math.round(m.wall + (t - m.t) * 1000);
+    m.t = t;
+    e.marks.sort((a, b) => a.t - b.t);
+    e.updated = Date.now();
+  });
+}
+
+// 右鍵時間：換成輸入框直接輸入；Enter 確定、Esc 取消
+function editTime(li, btn, m) {
+  const input = document.createElement('input');
+  input.className = 'time-edit';
+  input.type = 'text';
+  input.value = F.comment(m.t, false);
+  input.title = '輸入時間後按 Enter（例 1:02:03、62:03、3723、1h2m3s），Esc 取消';
+  let done = false;
+  const finish = (save) => {
+    if (done) return;
+    done = true;
+    const t = save ? F.parse(input.value) : null;
+    input.replaceWith(btn);
+    if (save && t === null) toast('時間格式不正確');
+    else if (t !== null && F.seconds(t) !== F.seconds(m.t)) setTime(m.id, t);
+  };
+  input.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && !ev.isComposing) finish(true);
+    else if (ev.key === 'Escape') finish(false);
+  });
+  input.addEventListener('blur', () => finish(true));
+  btn.replaceWith(input);
+  input.focus();
+  input.select();
 }
 
 async function deleteMark(id) {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Twitch 介面增強",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Twitch 網頁內滿版、截圖、動圖 / 片段錄製、時間標記、固定畫質、延遲自動追上、自動領取頻道點數、聊天室表情名稱複製、直播時間顯示",
   "permissions": [
     "storage",

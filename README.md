@@ -1,8 +1,26 @@
-# Twitch 介面增強（twitch-enhancer）v0.1.2
+# Twitch 介面增強（twitch-enhancer）v0.1.3
 
 Chrome / Edge / Brave 與 Firefox 用的 Twitch 增強擴充功能（Manifest V3），操作方式與 [YouTube 介面增強（yt-enhancer）](https://github.com/kaminomono/yt-enhancer) 相同：網頁內滿版、截圖、GIF／APNG／WebP 動圖與 MP4 片段錄製、固定畫質、直播實際時刻與觀看人數、時間標記（側邊欄清單、歌回模式）、延遲過大自動追上、自動領取頻道點數、自動略過成熟內容提示、聊天室表情名稱複製。所有功能都能在設定頁個別開關。
 
 完整功能說明請看 [說明書.txt](說明書.txt)。
+
+## 截圖
+
+**直播畫面**：網頁內滿版、控制列的截圖／GIF／REC／標記按鈕、已開台時長與目前畫面的實際時刻、觀看人數
+
+![直播畫面](docs/screenshots/live-fullpage.webp)
+
+**時間標記側邊欄**：自動切到目前分頁的直播，每筆可打備註（歌名）、用 −／＋ 微調時間，點時間跳到 VOD 的該時間點
+
+![時間標記側邊欄](docs/screenshots/sidepanel-timestamps.png)
+
+**VOD 播放**：控制列顯示錄影當下的實際時刻
+
+![VOD 實際時刻](docs/screenshots/vod-realtime.png)
+
+**設定頁**：所有功能都能個別開關（圖為「直播」分頁）
+
+![設定頁](docs/screenshots/options-live.png)
 
 ## 安裝：Chrome / Edge / Brave
 1. 下載本專案（`git clone` 或 GitHub 上的 Code → Download ZIP 後解壓縮）
@@ -59,7 +77,7 @@ Firefox 版的差異：
 - **截圖**：原生解析度，PNG / JPG / WebP，存檔或複製到剪貼簿，可自訂子資料夾與檔名範本（`{date}_{time}_{channel}` 等）
 - **動圖錄製**：GIF（256 色）／APNG（全彩無損）／WebP，可設幀率、尺寸、時間上限與調色盤模式
 - **MP4 片段錄製**：含聲音，跟隨播放畫質；存檔前自動轉成一般 MP4（不重新編碼）
-- **時間標記**：直播中記錄「已開台時長」（已扣掉直播延遲），對應這場直播的 VOD；側邊欄可打備註／歌名、點時間開啟 VOD 的該時間點、複製、匯出 txt
+- **時間標記**：直播中記錄「已開台時長」（已扣掉直播延遲），對應這場直播的 VOD；側邊欄可打備註／歌名、微調或直接輸入時間、點時間開啟 VOD 的該時間點、複製、匯出 txt
 - **固定畫質**：最高（來源）／1080p／720p／480p／360p／160p；切到背景被降畫質時回來自動恢復
 - **直播時間**：控制列顯示已開台時長與目前畫面的實際時刻；VOD 顯示錄影當下的實際時刻
 - **觀看人數**：控制列與滿版時的影片角落

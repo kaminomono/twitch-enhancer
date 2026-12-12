@@ -81,5 +81,18 @@ TWE.tsFormat = (() => {
     return head + '\n\n' + blocks.join('\n\n' + '-'.repeat(40) + '\n\n') + '\n';
   }
 
-  return { ffmpeg, comment, seconds, twitch, utawaku, commentText, exportText, dateText };
+  // 解析手動輸入的時間：1:02:03、62:03、3723、1h2m3s、00:12:34.5；無法解析時回傳 null
+  function parse(text) {
+    const s = String(text || '').trim().replace(/：/g, ':').replace(/\s+/g, '');
+    if (!s) return null;
+    let m = s.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s?)?$/i);
+    if (m && /[hms]/i.test(s) && (m[1] || m[2] || m[3])) return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+    m = s.match(/^(?:(\d+):)?(?:(\d+):)?(\d+(?:\.\d+)?)$/);
+    if (!m) return null;
+    const parts = s.split(':').map(Number);
+    if (parts.slice(1).some((x) => x >= 60)) return null;
+    return parts.reduce((acc, x) => acc * 60 + x, 0);
+  }
+
+  return { ffmpeg, comment, seconds, twitch, utawaku, commentText, exportText, dateText, parse };
 })();
